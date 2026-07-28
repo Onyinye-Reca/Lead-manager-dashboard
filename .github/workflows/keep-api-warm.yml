@@ -1,0 +1,28 @@
+name: Keep API warm
+
+# Free hosting tiers suspend a service after ~15 minutes idle, which makes the
+# next page load wait for a ~50s boot. Pinging the health check keeps the
+# instance running so a visitor never pays that cost.
+#
+# Setup: add a repository variable named API_URL (Settings → Secrets and
+# variables → Actions → Variables) pointing at the deployed API, e.g.
+# https://lead-manager-api.onrender.com
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: |
+          if [ -z "${{ vars.API_URL }}" ]; then
+            echo "API_URL repository variable is not set - nothing to ping."
+            exit 0
+          fi
+          curl --fail --silent --show-error \
+               --max-time 90 --retry 3 --retry-all-errors \
+               "${{ vars.API_URL }}/health"

@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# env files — examples stay tracked (README setup copies from them)
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# tooling
+.qodo/
